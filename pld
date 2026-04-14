@@ -1,0 +1,162 @@
+"Name"    = 'MStar'
+"Author"  = 'Mohammed Habib Elnogomy'
+"Version" = '3.0'
+"Start Symbol" = <Program>
+
+! ===================================================
+! Character Sets
+! ===================================================
+
+{String Chars} = {Printable} - ["]
+{Id Head}      = {Letter} + [_]
+{Id Tail}      = {Alphanumeric} + [_]
+
+! ===================================================
+! Terminals
+! ===================================================
+
+Identifier    = {Id Head}{Id Tail}*
+Number        = {Digit}+ ('.' {Digit}+)?
+StringLiteral = '"' {String Chars}* '"'
+Whitespace    = {Whitespace}+
+
+! ===================================================
+! Rules
+! ===================================================
+
+<Program> ::= <Statements>
+
+<Statements> ::= <Statement> <Statements>
+               | <Statement>
+
+<Statement> ::= <DeclareStmt>
+              | <AssignStmt>
+              | <IfStmt>
+              | <WhileStmt>
+              | <ForStmt>
+              | <FuncDecl>
+              | <FuncCallStmt>
+              | <ShowStmt>
+              | <ReturnStmt>
+
+! ===================================================
+! Types
+! ===================================================
+
+<Type> ::= 'num'
+         | 'text'
+         | 'truth'
+         | 'list'
+
+! ===================================================
+! Declaration
+! new num x !
+! new text name as "Ahmed" !
+! ===================================================
+
+<DeclareStmt> ::= 'new' <Type> Identifier '!'
+                | 'new' <Type> Identifier 'as' <Expr> '!'
+
+! ===================================================
+! Assignment
+! set x as 5 + 3 ;
+! ===================================================
+
+<AssignStmt> ::= 'set' Identifier 'as' <Expr> ';'
+               | 'set' Identifier '[' <Expr> ']' 'as' <Expr> ';'
+
+! ===================================================
+! Function Declaration
+! met car ( name ) { ... }
+! ===================================================
+
+<FuncDecl> ::= 'met' Identifier '(' <ParamsOpt> ')' '{' <Statements> '}'
+
+<ParamsOpt> ::= <Params>
+              | <>
+
+<Params> ::= Identifier ',' <Params>
+           | Identifier
+
+! ===================================================
+! Function Call
+! catch car ( "Ahmed" ) ;
+! ===================================================
+
+<FuncCallStmt> ::= 'catch' Identifier '(' <ArgsOpt> ')' ';'
+
+<ArgsOpt> ::= <Args>
+            | <>
+
+<Args> ::= <Expr> ',' <Args>
+         | <Expr>
+
+! ===================================================
+! Return
+! back x + 1 ;
+! ===================================================
+
+<ReturnStmt> ::= 'back' <Expr> ';'
+
+! ===================================================
+! Show (Print)
+! show ( "Hello World" ) !
+! ===================================================
+
+<ShowStmt> ::= 'show' '(' <Expr> ')' '!'
+
+! ===================================================
+! If / Else
+! check ( x > 5 ) { ... } or { ... }
+! ===================================================
+
+<IfStmt> ::= 'check' '(' <Condition> ')' '{' <Statements> '}' <ElseOpt>
+
+<ElseOpt> ::= 'or' '{' <Statements> '}'
+            | <>
+
+! ===================================================
+! While Loop
+! keep going ( x < 10 ) { ... }
+! ===================================================
+
+<WhileStmt> ::= 'keep' 'going' '(' <Condition> ')' '{' <Statements> '}'
+
+! ===================================================
+! For Loop
+! lafa ( i from 1 to 10 ) { ... }
+! lafa ( i from 1 to 10 step 2 ) { ... }
+! ===================================================
+
+<ForStmt> ::= 'lafa' '(' Identifier 'from' <Expr> 'to' <Expr> ')' '{' <Statements> '}'
+            | 'lafa' '(' Identifier 'from' <Expr> 'to' <Expr> 'step' <Expr> ')' '{' <Statements> '}'
+
+! ===================================================
+! Conditions
+! ===================================================
+
+<Condition> ::= <Expr> '==' <Expr>
+              | <Expr> '!=' <Expr>
+              | <Expr> '>' <Expr>
+              | <Expr> '<' <Expr>
+! ===================================================
+! Expressions
+! ===================================================
+
+<Expr> ::= <Expr> '+'  <Term>
+         | <Expr> '-' <Term>
+         | <Term>
+
+<Term> ::= <Term> '*' <Factor>
+         | <Term> '/' <Factor>
+         | <Term> '%' <Factor>
+         | <Factor>
+
+<Factor> ::= Identifier
+           | Identifier '[' <Expr> ']'
+           | Number
+           | StringLiteral
+           | 'yes'
+           | 'no'
+           | '(' <Expr> ')'
+           | 'call' Identifier '(' <ArgsOpt> ')'
