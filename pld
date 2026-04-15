@@ -3,26 +3,20 @@
 "Version" = '3.0'
 "Start Symbol" = <Program>
 
-! ===================================================
-! Character Sets
-! ===================================================
+
 
 {String Chars} = {Printable} - ["]
 {Id Head}      = {Letter} + [_]
 {Id Tail}      = {Alphanumeric} + [_]
 
-! ===================================================
-! Terminals
-! ===================================================
+
 
 Identifier    = {Id Head}{Id Tail}*
 Number        = {Digit}+ ('.' {Digit}+)?
 StringLiteral = '"' {String Chars}* '"'
 Whitespace    = {Whitespace}+
 
-! ===================================================
-! Rules
-! ===================================================
+
 
 <Program> ::= <Statements>
 
@@ -36,39 +30,33 @@ Whitespace    = {Whitespace}+
               | <ForStmt>
               | <FuncDecl>
               | <FuncCallStmt>
+              | <PushStmt>
+              | <SizeStmt>
               | <ShowStmt>
               | <ReturnStmt>
 
-! ===================================================
-! Types
-! ===================================================
-
 <Type> ::= 'num'
-         | 'text'
+         | 'str'
          | 'truth'
-         | 'list'
+         | 'arr'
 
-! ===================================================
-! Declaration
-! new num x !
-! new text name as "Ahmed" !
-! ===================================================
 
-<DeclareStmt> ::= 'new' <Type> Identifier '!'
-                | 'new' <Type> Identifier 'as' <Expr> '!'
 
-! ===================================================
-! Assignment
-! set x as 5 + 3 ;
-! ===================================================
+<DeclareStmt> ::= 'new' <Type> Identifier ';'
+                | 'new' <Type> Identifier '->' <Expr> ';'
+                | 'new' 'arr' Identifier '[' ']' ';'
+                | 'new' 'arr' Identifier '[' ']' '->' '[' <ArrayItems> ']' ';'
+             
+<ArrayItems> ::= <Expr> ',' <ArrayItems>
+               | <Expr>
 
-<AssignStmt> ::= 'set' Identifier 'as' <Expr> ';'
-               | 'set' Identifier '[' <Expr> ']' 'as' <Expr> ';'
+  
+<AssignStmt> ::= Identifier '->' <Expr> ';'
+               | Identifier '[' <Expr> ']' '->' <Expr> ';'
+               
+<PushStmt> ::= 'push' Identifier '->' <Expr> ';'
 
-! ===================================================
-! Function Declaration
-! met car ( name ) { ... }
-! ===================================================
+<SizeStmt> ::= 'size' Identifier ';'
 
 <FuncDecl> ::= 'met' Identifier '(' <ParamsOpt> ')' '{' <Statements> '}'
 
@@ -78,10 +66,7 @@ Whitespace    = {Whitespace}+
 <Params> ::= Identifier ',' <Params>
            | Identifier
 
-! ===================================================
-! Function Call
-! catch car ( "Ahmed" ) ;
-! ===================================================
+
 
 <FuncCallStmt> ::= 'catch' Identifier '(' <ArgsOpt> ')' ';'
 
@@ -91,57 +76,35 @@ Whitespace    = {Whitespace}+
 <Args> ::= <Expr> ',' <Args>
          | <Expr>
 
-! ===================================================
-! Return
-! back x + 1 ;
-! ===================================================
+
 
 <ReturnStmt> ::= 'back' <Expr> ';'
 
-! ===================================================
-! Show (Print)
-! show ( "Hello World" ) !
-! ===================================================
 
 <ShowStmt> ::= 'show' '(' <Expr> ')' '!'
 
-! ===================================================
-! If / Else
-! check ( x > 5 ) { ... } or { ... }
-! ===================================================
+
 
 <IfStmt> ::= 'check' '(' <Condition> ')' '{' <Statements> '}' <ElseOpt>
 
 <ElseOpt> ::= 'or' '{' <Statements> '}'
             | <>
 
-! ===================================================
-! While Loop
-! keep going ( x < 10 ) { ... }
-! ===================================================
 
 <WhileStmt> ::= 'keep' 'going' '(' <Condition> ')' '{' <Statements> '}'
 
-! ===================================================
-! For Loop
-! lafa ( i from 1 to 10 ) { ... }
-! lafa ( i from 1 to 10 step 2 ) { ... }
-! ===================================================
 
-<ForStmt> ::= 'lafa' '(' Identifier 'from' <Expr> 'to' <Expr> ')' '{' <Statements> '}'
-            | 'lafa' '(' Identifier 'from' <Expr> 'to' <Expr> 'step' <Expr> ')' '{' <Statements> '}'
 
-! ===================================================
-! Conditions
-! ===================================================
+<ForStmt> ::= 'loop' '(' Identifier 'from' <Expr> 'to' <Expr> ')' '{' <Statements> '}'
+            | 'loop' '(' Identifier 'from' <Expr> 'to' <Expr> 'step' <Expr> ')' '{' <Statements> '}'
+
+
 
 <Condition> ::= <Expr> '==' <Expr>
               | <Expr> '!=' <Expr>
               | <Expr> '>' <Expr>
               | <Expr> '<' <Expr>
-! ===================================================
-! Expressions
-! ===================================================
+
 
 <Expr> ::= <Expr> '+'  <Term>
          | <Expr> '-' <Term>
@@ -160,3 +123,53 @@ Whitespace    = {Whitespace}+
            | 'no'
            | '(' <Expr> ')'
            | 'call' Identifier '(' <ArgsOpt> ')'
+
+
+
+///////////////////////////////////////////
+// declare
+new num x -> 5;
+new str s -> "hi";
+new truth f -> yes;
+
+// assign + math
+x -> x + 2;
+show(x)!
+
+// if
+check (x > 3) {
+    show("big")!
+} or {
+    show("small")!
+}
+
+// while
+new num i -> 0;
+keep going (i < 2) {
+    show(i)!
+    i -> i + 1;
+}
+
+// for
+loop (j from 1 to 3) {
+    show(j)!
+}
+
+// array
+new arr a[] -> [1,2];
+push a -> 3;
+show(a[0])!
+size a;
+
+// function
+met sum(x,y) {
+    back x + y;
+}
+
+// call
+new num r;
+r -> call sum(2,3);
+show(r)!
+
+// catch
+catch sum(1,1);
